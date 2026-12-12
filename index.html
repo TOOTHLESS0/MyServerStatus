@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d0b">
-<meta name="description" content="Live SMPea Minecraft server status, players, version and message of the day.">
-<title>SMPea | Server Status</title>
+<meta name="description" content="Live Woody Newswire Minecraft server status, players, version and message of the day.">
+<title>Woody Newswire | Server Status</title>
 <style>
 :root{color-scheme:dark;--bg:#090d0b;--line:#2a3a2e;--text:#f0f5f1;--muted:#91a094;--green:#82dfa0;--red:#ff8585;--amber:#f2c46d}
 *{box-sizing:border-box}
@@ -79,7 +79,7 @@ h2{margin:0;font-size:25px;font-weight:850;letter-spacing:-.045em;overflow-wrap:
 <body>
 <main class="shell">
 <header class="topbar">
-  <div class="brand"><img class="brand-logo" src="./server-icon.png" alt=""><div><div class="brand-name">SMPea Network</div><span class="brand-caption">Minecraft community</span></div></div>
+  <div class="brand"><img class="brand-logo" src="./server-icon.png" alt=""><div><div class="brand-name">Woody Newswire</div><span class="brand-caption">Minecraft community</span></div></div>
   <div class="top-tag">Live monitoring</div>
 </header>
 <section class="intro"><div class="eyebrow">Server overview</div><h1>Is the server<br>online?</h1><p>Live status, player activity and connection details.</p></section>
@@ -87,7 +87,7 @@ h2{margin:0;font-size:25px;font-weight:850;letter-spacing:-.045em;overflow-wrap:
 <div class="card-inner">
   <div class="server-heading">
     <img class="server-icon" id="server-logo" src="./server-icon.png" alt="SMPea server icon">
-    <div class="server-info"><div class="kicker">Java edition · Survival</div><h2>SMPea</h2></div>
+    <div class="server-info"><div class="kicker">Java edition · Minecraft</div><h2>Woody Newswire</h2><div class="address">woody-newswire.tun.ply.gg</div></div>
     <span class="status-pill" id="status-pill">CHECKING</span>
   </div>
   <div class="hero-status"><div><div class="status-title" id="status-title" aria-live="polite">Checking server status…</div><div class="status-subtitle" id="status-subtitle">Contacting Minecraft status service</div></div><div class="live-indicator" id="live-indicator">Connecting</div></div>
@@ -101,10 +101,10 @@ h2{margin:0;font-size:25px;font-weight:850;letter-spacing:-.045em;overflow-wrap:
   <div class="error" id="error" role="status" hidden></div>
 </div>
 </article>
-<footer class="footer"><strong>SMPea · Server status</strong><span>Automatically refreshes every 30 seconds</span></footer>
+<footer class="footer"><strong>Woody Newswire · Server status</strong><span>Automatically refreshes every 30 seconds</span></footer>
 </main>
 <script>
-const SERVER={host:"woody-newswire.tun.ply.gg",logo:"./server-icon.png",maintenanceLogo:"./repair.png",maintenanceMotd:"Server is under repairs!"};
+const SERVER={host:"woody-newswire.tun.ply.gg",port:null,logo:"./server-icon.png",maintenanceLogo:"./repair.png",maintenanceMotd:"Server is under repairs!"};
 const $=id=>document.getElementById(id);
 let requestInProgress=false;
 function cleanMinecraftText(value){return String(value??"").replace(/§[0-9a-fk-or]/gi,"").replace(/&[0-9a-fk-or]/gi,"").replace(/<[^>]*>/g,"").trim()}
@@ -123,7 +123,9 @@ async function refreshServer(){
   const button=$("refresh");button.disabled=true;button.textContent="Checking…";$("error").hidden=true;$("error").textContent="";
   const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),10000);
   try{
-    const endpoint="https://api.mcstatus.io/v2/status/java/"+encodeURIComponent(SERVER.host)+":"+SERVER.port+"?_="+Date.now();
+    // No explicit port: the Java status API can use the hostname's SRV record.
+    const address=SERVER.host+(SERVER.port?":"+SERVER.port:"");
+    const endpoint="https://api.mcstatus.io/v2/status/java/"+encodeURIComponent(address);
     const response=await fetch(endpoint,{cache:"no-store",signal:controller.signal});if(!response.ok)throw new Error("Status API returned HTTP "+response.status);
     const data=await response.json();
     if(!data.online){renderOffline("");}
