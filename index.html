@@ -123,12 +123,23 @@ async function refreshServer(){
   const button=$("refresh");button.disabled=true;button.textContent="Checking…";$("error").hidden=true;$("error").textContent="";
   const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),10000);
   try{
-    // No explicit port: the Java status API can use the hostname's SRV record.
-    const address=SERVER.host+(SERVER.port?":"+SERVER.port:"");
-    const endpoint="https://api.mcstatus.io/v2/status/java/"+encodeURIComponent(address);
-    const response=await fetch(endpoint,{cache:"no-store",signal:controller.signal});if(!response.ok)throw new Error("Status API returned HTTP "+response.status);
-    const data=await response.json();
-    if(!data.online){renderOffline("");}
+const address = SERVER.host + (SERVER.port ? ":" + SERVER.port : "");
+const endpoint = "https://api.mcstatus.io/v2/status/java/" + encodeURIComponent(address);
+
+const response = await fetch(endpoint, {
+    cache: "no-store",
+    signal: controller.signal
+});
+
+if (!response.ok) {
+    throw new Error("Status API returned HTTP " + response.status);
+}
+
+const data = await response.json();
+
+if (!data.online) {
+    renderOffline("");
+}
     else{
       const motd=getMotd(data);const maintenance=isMaintenance(motd,SERVER.maintenanceMotd);
       const normalized=cleanMinecraftText(motd).replace(/\s+/g," ").trim().toLowerCase();const doomsday=normalized==="somethings coming...";
